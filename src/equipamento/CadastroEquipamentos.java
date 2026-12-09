@@ -1,32 +1,33 @@
 package equipamento;
 import java.util.ArrayList;
+import excecao.CadastroDuplicadoException;
+import excecao.EquipamentoNaoEncontradoException;
+
 
 public class CadastroEquipamentos {
     private ArrayList<Equipamento> equipamentos = new ArrayList<>();
 
-    public Equipamento buscarPorCodigo(int codigo) {
+    public Equipamento buscarPorCodigo(int codigo) throws EquipamentoNaoEncontradoException{
         for (int i = 0; i < this.equipamentos.size(); i++) {
             Equipamento aux = this.equipamentos.get(i);
             if (aux.getCodigo() == codigo) {
                 return aux;
             }
         }
-        return null;
+        throw new EquipamentoNaoEncontradoException(codigo);
     }
 
-    public void cadastrarCliente(Equipamento e) {
-        if (buscarPorCodigo(e.getCodigo()) != null) {
-            System.out.println("Este cliente já está cadastrado!! ");
-            return;
+    public void cadastrarEquipamento(Equipamento e) throws CadastroDuplicadoException{
+        for(int i = 0; i < this.equipamentos.size(); i++){
+            if(this.equipamentos.get(i).getCodigo() == e.getCodigo()){
+                throw new CadastroDuplicadoException("Já existe um equipamento com o código" + e.getCodigo());
+            }
         }
         this.equipamentos.add(e);
     }
 
-    public void listarClientes() {
-        for (int i = 0; i < this.equipamentos.size(); i++) {
-            Equipamento aux = this.equipamentos.get(i);
-            System.out.println("Equipamento " + (i + 1) + ": " + aux.getCodigo() + " - " + aux.getDescricao() + " - R$ " + aux.getDiaria() + " - Disponível: " + (aux.isDisponivel() ? "Sim" : "Não"));
-        }
+    public ArrayList<Equipamento> listarEquipamentos() {
+        return this.equipamentos;
     }
 
 }

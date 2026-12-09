@@ -5,13 +5,27 @@ public abstract class Equipamento{
     private double valorDiaria;
     private boolean disponivel;
 
-    public Equipamento(int codigoIdentificacao, String descricao, double valorDiaria, boolean disponivel){
+    public Equipamento(int codigoIdentificacao, String descricao, double valorDiaria){
+        if(codigoIdentificacao <= 0){
+           throw new IllegalArgumentException("O código deve ser um número maior que 0");
+        }
+        if(valorDiaria <= 0){
+            throw new IllegalArgumentException("O valor da diaria precisa ser maior que 0");
+        }
         this.codigoIndentificacao = codigoIdentificacao;
         this.descricao = descricao;
         this.valorDiaria = valorDiaria;
-        this.disponivel = disponivel;
+        this.disponivel = true;
     }
     public abstract double calcularValorDiaria(int dias);
+
+    public abstract String getCaracteristicas();
+    public void validarDias(int dias){
+        if(dias <= 0){
+            throw new IllegalArgumentException("A quantidade de dias deve ser maior que 0");
+        }
+    }
+
     public double getDiaria() {
         return valorDiaria;
     }
