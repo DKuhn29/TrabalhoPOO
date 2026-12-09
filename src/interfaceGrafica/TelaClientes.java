@@ -57,7 +57,7 @@ public class TelaClientes extends JFrame {
         try {
             String idStr = JOptionPane.showInputDialog(this, "ID do cliente:");
             if (idStr == null) return;
-            int id = Integer.parseInt(idStr);
+            int id = Integer.parseInt(idStr.trim());
 
             if (cadastroClientes.buscarPorId(id) != null) {
                 JOptionPane.showMessageDialog(this, "Cliente já cadastrado!");
@@ -65,10 +65,15 @@ public class TelaClientes extends JFrame {
             }
 
             String nome = JOptionPane.showInputDialog(this, "Nome:");
-            String telefone = JOptionPane.showInputDialog(this, "Telefone:");
-            String email = JOptionPane.showInputDialog(this, "E-mail:");
+            if (nome == null || nome.trim().isEmpty()) return;
 
-            cadastroClientes.cadastrarCliente(new Cliente(id, nome, email, telefone));
+            String telefone = JOptionPane.showInputDialog(this, "Telefone:");
+            if (telefone == null || telefone.trim().isEmpty()) return;
+
+            String email = JOptionPane.showInputDialog(this, "E-mail:");
+            if (email == null || email.trim().isEmpty()) return;
+
+            cadastroClientes.cadastrarCliente(new Cliente(id, nome.trim(), email.trim(), telefone.trim()));
             JOptionPane.showMessageDialog(this, "Cliente cadastrado!");
 
         } catch (NumberFormatException ex) {

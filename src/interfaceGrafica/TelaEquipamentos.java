@@ -1,6 +1,7 @@
 package interfaceGrafica;
 
 import equipamento.*;
+import excecao.EquipamentoNaoEncontradoException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -76,40 +77,69 @@ public class TelaEquipamentos extends JFrame {
         try {
             String cat = JOptionPane.showInputDialog(this, "Categoria (1 - Som, 2 - Iluminação, 3 - Projeção):");
             if (cat == null) return;
+            cat = cat.trim();
 
-            int codigo = Integer.parseInt(JOptionPane.showInputDialog(this, "Código:"));
-            if (cadastroEquipamentos.buscarPorCodigo(codigo) != null) {
+            String codStr = JOptionPane.showInputDialog(this, "Código:");
+            if (codStr == null) return;
+            int codigo = Integer.parseInt(codStr.trim());
+
+            try {
+                cadastroEquipamentos.buscarPorCodigo(codigo);
                 JOptionPane.showMessageDialog(this, "Código já cadastrado!");
                 return;
+            } catch (EquipamentoNaoEncontradoException ex) {
+                // código livre, segue o cadastro
             }
 
             String descricao = JOptionPane.showInputDialog(this, "Descrição:");
-            double diaria = Double.parseDouble(JOptionPane.showInputDialog(this, "Valor da diária:"));
+            if (descricao == null || descricao.trim().isEmpty()) return;
+
+            String diariaStr = JOptionPane.showInputDialog(this, "Valor da diária:");
+            if (diariaStr == null) return;
+            double diaria = Double.parseDouble(diariaStr.trim());
 
             Equipamento eq;
             if (cat.equals("1")) {
-                int potencia = Integer.parseInt(JOptionPane.showInputDialog(this, "Potência em watts:"));
-                int canais = Integer.parseInt(JOptionPane.showInputDialog(this, "Quantidade de canais:"));
-                eq = new EquipamentoSom(codigo, descricao, diaria, true, potencia, canais);
+                String potStr = JOptionPane.showInputDialog(this, "Potência em watts:");
+                if (potStr == null) return;
+                int potencia = Integer.parseInt(potStr.trim());
+
+                String canaisStr = JOptionPane.showInputDialog(this, "Quantidade de canais:");
+                if (canaisStr == null) return;
+                int canais = Integer.parseInt(canaisStr.trim());
+
+                eq = new EquipamentoSom(codigo, descricao.trim(), diaria, potencia, canais);
             } else if (cat.equals("2")) {
-                int potencia = Integer.parseInt(JOptionPane.showInputDialog(this, "Potência em watts:"));
-                String tipoStr = JOptionPane.showInputDialog(this, "Tipo (LED, refletor ou laser):");
-                eq = new EquipamentoIluminacao(codigo, descricao, diaria, true, potencia, TipoIluminacao.valueOf(tipoStr));
+                String potStr = JOptionPane.showInputDialog(this, "Potência em watts:");
+                if (potStr == null) return;
+                int potencia = Integer.parseInt(potStr.trim());
+
+                String tipoStr = JOptionPane.showInputDialog(this, "Tipo (LED, REFLETOR ou LASER):");
+                if (tipoStr == null) return;
+                eq = new EquipamentoIluminacao(codigo, descricao.trim(), diaria, potencia,
+                        TipoIluminacao.valueOf(tipoStr.trim().toUpperCase()));
             } else if (cat.equals("3")) {
-                int lumens = Integer.parseInt(JOptionPane.showInputDialog(this, "Luminosidade em lúmens:"));
-                String resStr = JOptionPane.showInputDialog(this, "Resolução (HD, FULL_HD ou _4K):");
-                eq = new EquipamentoProjecao(codigo, descricao, diaria, true, lumens, Resolucao.valueOf(resStr));
+                String lumStr = JOptionPane.showInputDialog(this, "Luminosidade em lúmens:");
+                if (lumStr == null) return;
+                int lumens = Integer.parseInt(lumStr.trim());
+
+                String resStr = JOptionPane.showInputDialog(this, "Resolução (HD, FULL_HD ou QUATRO_K):");
+                if (resStr == null) return;
+                eq = new EquipamentoProjecao(codigo, descricao.trim(), diaria, lumens,
+                        Resolucao.valueOf(resStr.trim().toUpperCase()));
             } else {
                 JOptionPane.showMessageDialog(this, "Categoria inválida.");
                 return;
             }
 
-            cadastroEquipamentos.cadastrarCliente(eq);
+            cadastroEquipamentos.cadastrarEquipamento(eq);
             listaEquipamentos.add(eq);
             JOptionPane.showMessageDialog(this, "Equipamento cadastrado com sucesso!");
 
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, "Erro nos dados digitados: " + ex.getMessage());
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro nos dados digitados.");
+            JOptionPane.showMessageDialog(this, "Erro ao cadastrar equipamento.");
         }
     }
 
@@ -132,32 +162,20 @@ public class TelaEquipamentos extends JFrame {
         try {
             String codStr = JOptionPane.showInputDialog(this, "Digite o código do equipamento:");
             if (codStr == null) return;
-            Equipamento eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr));
+            Equipamento eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr.trim()));
 
-            if (eq == null) {
-                JOptionPane.showMessageDialog(this, "Equipamento não encontrado.");
-            } else {
-                JOptionPane.showMessageDialog(this, dadosEquipamento(eq));
-            }
+            JOptionPane.showMessageDialog(this, dadosEquipamento(eq));
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Digite um código válido.");
+        } catch (EquipamentoNaoEncontradoException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private String dadosEquipamento(Equipamento eq) {
-        String s = "Cód: " + eq.getCodigo() + " - " + eq.getDescricao()
-                + " - R$ " + eq.getDiaria() + " - Disp: " + (eq.isDisponivel() ? "Sim" : "Não");
-
-        if (eq instanceof EquipamentoSom) {
-            EquipamentoSom som = (EquipamentoSom) eq;
-            s += " (" + som.getPotenciaWatts() + "W, " + som.getQtdCanaisAudio() + " canais)";
-        } else if (eq instanceof EquipamentoIluminacao) {
-            EquipamentoIluminacao ilum = (EquipamentoIluminacao) eq;
-            s += " (" + ilum.getTipo() + ", " + ilum.getPotenciaWatts() + "W)";
-        } else if (eq instanceof EquipamentoProjecao) {
-            EquipamentoProjecao proj = (EquipamentoProjecao) eq;
-            s += " (" + proj.getResolucao() + ", " + proj.getLuminosidadeLumens() + " lúmens)";
-        }
-        return s;
+        return "Cód: " + eq.getCodigo() + " - " + eq.getDescricao()
+                + " - R$ " + eq.getDiaria()
+                + " - Disp: " + (eq.isDisponivel() ? "Sim" : "Não")
+                + " (" + eq.getCaracteristicas() + ")";
     }
 }

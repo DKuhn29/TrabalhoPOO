@@ -73,10 +73,9 @@ public class TelaPrincipal extends JFrame {
 
         botaoRC.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                new TelaRelatorios(locadora, listaLocacoes);
+                new TelaRelatorios(locadora, cadastroClientes, listaLocacoes);
             }
         });
-
 
         setVisible(true);
     }

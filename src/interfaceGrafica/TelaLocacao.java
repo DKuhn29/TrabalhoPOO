@@ -4,6 +4,7 @@ import cliente.CadastroClientes;
 import cliente.Cliente;
 import equipamento.CadastroEquipamentos;
 import equipamento.Equipamento;
+import excecao.EquipamentoNaoEncontradoException;
 import locacao.ItemLocacao;
 import locacao.Locacao;
 import locacao.Locadora;
@@ -71,21 +72,33 @@ public class TelaLocacao extends JFrame {
         try {
             String idStr = JOptionPane.showInputDialog(this, "ID do cliente:");
             if (idStr == null) return;
-            Cliente c = cadastroClientes.buscarPorId(Integer.parseInt(idStr));
+            Cliente c = cadastroClientes.buscarPorId(Integer.parseInt(idStr.trim()));
             if (c == null) {
                 JOptionPane.showMessageDialog(this, "Cliente não encontrado.");
                 return;
             }
 
-            int dias = Integer.parseInt(JOptionPane.showInputDialog(this, "Quantidade de dias:"));
+            String diasStr = JOptionPane.showInputDialog(this, "Quantidade de dias:");
+            if (diasStr == null) return;
+            int dias = Integer.parseInt(diasStr.trim());
+            if (dias <= 0) {
+                JOptionPane.showMessageDialog(this, "A quantidade de dias deve ser maior que 0.");
+                return;
+            }
+
             Locacao locacao = new Locacao(c, dias);
 
             while (true) {
                 String codStr = JOptionPane.showInputDialog(this, "Código do equipamento (ou 0 para finalizar):");
-                if (codStr == null || codStr.equals("0")) {
+                if (codStr == null || codStr.trim().equals("0")) {
                     break;
                 }
-                Equipamento eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr));
+                Equipamento eq;
+                try {
+                    eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr.trim()));
+                } catch (EquipamentoNaoEncontradoException ex) {
+                    eq = null;
+                }
                 if (eq == null) {
                     JOptionPane.showMessageDialog(this, "Equipamento não encontrado.");
                 } else if (!locacao.adicionarEquipamento(eq)) {
@@ -119,9 +132,14 @@ public class TelaLocacao extends JFrame {
 
     private void registrarDevolucao() {
         try {
+            if (listaLocacoes.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Nenhuma locação registrada.");
+                return;
+            }
+
             String posStr = JOptionPane.showInputDialog(this, "Número da locação (1 a " + listaLocacoes.size() + "):");
             if (posStr == null) return;
-            int pos = Integer.parseInt(posStr) - 1;
+            int pos = Integer.parseInt(posStr.trim()) - 1;
 
             if (pos < 0 || pos >= listaLocacoes.size()) {
                 JOptionPane.showMessageDialog(this, "Locação não encontrada.");
@@ -134,8 +152,14 @@ public class TelaLocacao extends JFrame {
                 return;
             }
 
-            int diasUsados = Integer.parseInt(JOptionPane.showInputDialog(this,
-                    "Dias contratados: " + l.getDias() + ". Quantos dias ficou com os equipamentos?"));
+            String diasUsadosStr = JOptionPane.showInputDialog(this,
+                    "Dias contratados: " + l.getDias() + ". Quantos dias ficou com os equipamentos?");
+            if (diasUsadosStr == null) return;
+            int diasUsados = Integer.parseInt(diasUsadosStr.trim());
+            if (diasUsados <= 0) {
+                JOptionPane.showMessageDialog(this, "A quantidade de dias deve ser maior que 0.");
+                return;
+            }
 
             l.devolver(diasUsados);
 

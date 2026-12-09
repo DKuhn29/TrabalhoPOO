@@ -1,5 +1,7 @@
 package interfaceGrafica;
 
+import cliente.CadastroClientes;
+import cliente.Cliente;
 import locacao.ItemLocacao;
 import locacao.Locacao;
 import locacao.Locadora;
@@ -13,6 +15,7 @@ import java.util.ArrayList;
 
 public class TelaRelatorios extends JFrame {
     private Locadora locadora;
+    private CadastroClientes cadastroClientes;
     private ArrayList<Locacao> listaLocacoes;
 
     JLabel titulo = new JLabel("Relatórios e Consultas");
@@ -21,8 +24,9 @@ public class TelaRelatorios extends JFrame {
     JButton botaoCliente = new JButton("Histórico por Cliente");
     JButton botaoDetalhes = new JButton("Detalhes de uma Locação");
 
-    public TelaRelatorios(Locadora locadora, ArrayList<Locacao> listaLocacoes) {
+    public TelaRelatorios(Locadora locadora, CadastroClientes cadastroClientes, ArrayList<Locacao> listaLocacoes) {
         this.locadora = locadora;
+        this.cadastroClientes = cadastroClientes;
         this.listaLocacoes = listaLocacoes;
 
         setSize(800, 500);
@@ -68,36 +72,36 @@ public class TelaRelatorios extends JFrame {
     }
 
     private void listarAtivas() {
-        String texto = "";
+        ArrayList<Locacao> ativas = new ArrayList<>();
         for (int i = 0; i < listaLocacoes.size(); i++) {
             Locacao l = listaLocacoes.get(i);
             if (l.getStatus() == StatusLocacao.ATIVA) {
-                texto += formatarLocacao(i + 1, l) + "\n";
+                ativas.add(l);
             }
         }
-        if (texto.equals("")) {
-            texto = "Nenhuma locação ativa.";
-        }
-        JOptionPane.showMessageDialog(this, texto);
+        exibir(ativas, "Nenhuma locação ativa.");
     }
 
     private void historicoCliente() {
         try {
             String idStr = JOptionPane.showInputDialog(this, "ID do cliente:");
             if (idStr == null) return;
-            int id = Integer.parseInt(idStr);
+            int id = Integer.parseInt(idStr.trim());
 
-            String texto = "";
+            Cliente c = cadastroClientes.buscarPorId(id);
+            if (c == null) {
+                JOptionPane.showMessageDialog(this, "Cliente não encontrado.");
+                return;
+            }
+
+            ArrayList<Locacao> doCliente = new ArrayList<>();
             for (int i = 0; i < listaLocacoes.size(); i++) {
                 Locacao l = listaLocacoes.get(i);
                 if (l.getCliente().getId() == id) {
-                    texto += formatarLocacao(i + 1, l) + "\n";
+                    doCliente.add(l);
                 }
             }
-            if (texto.equals("")) {
-                texto = "Nenhuma locação encontrada para este cliente.";
-            }
-            JOptionPane.showMessageDialog(this, texto);
+            exibir(doCliente, "Nenhuma locação encontrada para este cliente.");
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Digite um ID válido.");
         }
@@ -105,32 +109,50 @@ public class TelaRelatorios extends JFrame {
 
     private void detalhesLocacao() {
         try {
+            if (listaLocacoes.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Nenhuma locação registrada.");
+                return;
+            }
             String posStr = JOptionPane.showInputDialog(this, "Número da locação (1 a " + listaLocacoes.size() + "):");
             if (posStr == null) return;
-            int pos = Integer.parseInt(posStr) - 1;
+            int pos = Integer.parseInt(posStr.trim()) - 1;
 
             if (pos < 0 || pos >= listaLocacoes.size()) {
                 JOptionPane.showMessageDialog(this, "Locação não encontrada.");
                 return;
             }
-            JOptionPane.showMessageDialog(this, formatarLocacao(pos + 1, listaLocacoes.get(pos)));
+
+            Locacao l = listaLocacoes.get(pos);
+            JOptionPane.showMessageDialog(this, formatarDetalhes(l));
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Digite um número válido.");
         }
     }
 
-    private String formatarLocacao(int numero, Locacao l) {
-        String s = "Locação " + numero + " - Cliente: " + l.getCliente().getNome()
-                + " - Dias: " + l.getDias() + " - Status: " + l.getStatus() + "\n";
+    private String formatarDetalhes(Locacao l) {
+        String texto = "Cliente: " + l.getCliente().getNome() + "\n"
+                + "Dias: " + l.getDias() + " - Situação: " + l.getStatus() + "\n";
+
         ArrayList<ItemLocacao> itens = l.getItens();
         for (int i = 0; i < itens.size(); i++) {
             ItemLocacao item = itens.get(i);
-            s += "  - " + item.getEquipamento().getDescricao() + ": R$ " + item.calcularValor() + "\n";
+            texto += " - " + item.getEquipamento().getDescricao() + ": R$ " + item.calcularValor() + "\n";
         }
-        s += "Total: R$ " + l.calcularValorTotal() + "\n";
+        texto += "Total: R$ " + l.calcularValorTotal();
         if (l.getStatus() == StatusLocacao.DEVOLVIDA) {
-            s += "Multa: R$ " + l.getMulta() + "\n";
+            texto += "\nMulta: R$ " + l.getMulta();
         }
-        return s;
+        return texto;
+    }
+
+    private void exibir(ArrayList<Locacao> lista, String mensagemVazia) {
+        String texto = "";
+        for (int i = 0; i < lista.size(); i++) {
+            texto += formatarDetalhes(lista.get(i)) + "\n------------------------\n";
+        }
+        if (texto.equals("")) {
+            texto = mensagemVazia;
+        }
+        JOptionPane.showMessageDialog(this, texto);
     }
 }
