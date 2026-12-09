@@ -2,6 +2,9 @@ package interfaceGrafica;
 
 import cliente.CadastroClientes;
 import cliente.Cliente;
+import excecao.CadastroDuplicadoException;
+import excecao.ClienteNaoEncontradoException;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -56,28 +59,33 @@ public class TelaClientes extends JFrame {
     private void cadastrar() {
         try {
             String idStr = JOptionPane.showInputDialog(this, "ID do cliente:");
-            if (idStr == null) return;
-            int id = Integer.parseInt(idStr.trim());
+            if (idStr == null || idStr.equals("")) return;
+            int id = Integer.parseInt(idStr);
 
-            if (cadastroClientes.buscarPorId(id) != null) {
+            try {
+                cadastroClientes.buscarPorId(id);
                 JOptionPane.showMessageDialog(this, "Cliente já cadastrado!");
                 return;
+            } catch (ClienteNaoEncontradoException ex) {
+                // ID disponível, segue o cadastro
             }
 
             String nome = JOptionPane.showInputDialog(this, "Nome:");
-            if (nome == null || nome.trim().isEmpty()) return;
+            if (nome == null || nome.equals("")) return;
 
             String telefone = JOptionPane.showInputDialog(this, "Telefone:");
-            if (telefone == null || telefone.trim().isEmpty()) return;
+            if (telefone == null || telefone.equals("")) return;
 
             String email = JOptionPane.showInputDialog(this, "E-mail:");
-            if (email == null || email.trim().isEmpty()) return;
+            if (email == null || email.equals("")) return;
 
-            cadastroClientes.cadastrarCliente(new Cliente(id, nome.trim(), email.trim(), telefone.trim()));
+            cadastroClientes.cadastrarCliente(new Cliente(id, nome, email, telefone));
             JOptionPane.showMessageDialog(this, "Cliente cadastrado!");
 
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Digite um número válido no ID.");
+        } catch (CadastroDuplicadoException | IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 

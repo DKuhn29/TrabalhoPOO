@@ -76,12 +76,11 @@ public class TelaEquipamentos extends JFrame {
     private void cadastrar() {
         try {
             String cat = JOptionPane.showInputDialog(this, "Categoria (1 - Som, 2 - Iluminação, 3 - Projeção):");
-            if (cat == null) return;
-            cat = cat.trim();
+            if (cat == null || cat.equals("")) return;
 
             String codStr = JOptionPane.showInputDialog(this, "Código:");
-            if (codStr == null) return;
-            int codigo = Integer.parseInt(codStr.trim());
+            if (codStr == null || codStr.equals("")) return;
+            int codigo = Integer.parseInt(codStr);
 
             try {
                 cadastroEquipamentos.buscarPorCodigo(codigo);
@@ -92,41 +91,41 @@ public class TelaEquipamentos extends JFrame {
             }
 
             String descricao = JOptionPane.showInputDialog(this, "Descrição:");
-            if (descricao == null || descricao.trim().isEmpty()) return;
+            if (descricao == null || descricao.equals("")) return;
 
             String diariaStr = JOptionPane.showInputDialog(this, "Valor da diária:");
-            if (diariaStr == null) return;
-            double diaria = Double.parseDouble(diariaStr.trim());
+            if (diariaStr == null || diariaStr.equals("")) return;
+            double diaria = Double.parseDouble(diariaStr);
 
             Equipamento eq;
             if (cat.equals("1")) {
                 String potStr = JOptionPane.showInputDialog(this, "Potência em watts:");
-                if (potStr == null) return;
-                int potencia = Integer.parseInt(potStr.trim());
+                if (potStr == null || potStr.equals("")) return;
+                int potencia = Integer.parseInt(potStr);
 
                 String canaisStr = JOptionPane.showInputDialog(this, "Quantidade de canais:");
-                if (canaisStr == null) return;
-                int canais = Integer.parseInt(canaisStr.trim());
+                if (canaisStr == null || canaisStr.equals("")) return;
+                int canais = Integer.parseInt(canaisStr);
 
-                eq = new EquipamentoSom(codigo, descricao.trim(), diaria, potencia, canais);
+                eq = new EquipamentoSom(codigo, descricao, diaria, potencia, canais);
             } else if (cat.equals("2")) {
                 String potStr = JOptionPane.showInputDialog(this, "Potência em watts:");
-                if (potStr == null) return;
-                int potencia = Integer.parseInt(potStr.trim());
+                if (potStr == null || potStr.equals("")) return;
+                int potencia = Integer.parseInt(potStr);
 
                 String tipoStr = JOptionPane.showInputDialog(this, "Tipo (LED, REFLETOR ou LASER):");
-                if (tipoStr == null) return;
-                eq = new EquipamentoIluminacao(codigo, descricao.trim(), diaria, potencia,
-                        TipoIluminacao.valueOf(tipoStr.trim().toUpperCase()));
+                if (tipoStr == null || tipoStr.equals("")) return;
+                eq = new EquipamentoIluminacao(codigo, descricao, diaria, potencia,
+                        TipoIluminacao.valueOf(tipoStr.toUpperCase()));
             } else if (cat.equals("3")) {
                 String lumStr = JOptionPane.showInputDialog(this, "Luminosidade em lúmens:");
-                if (lumStr == null) return;
-                int lumens = Integer.parseInt(lumStr.trim());
+                if (lumStr == null || lumStr.equals("")) return;
+                int lumens = Integer.parseInt(lumStr);
 
                 String resStr = JOptionPane.showInputDialog(this, "Resolução (HD, FULL_HD ou QUATRO_K):");
-                if (resStr == null) return;
-                eq = new EquipamentoProjecao(codigo, descricao.trim(), diaria, lumens,
-                        Resolucao.valueOf(resStr.trim().toUpperCase()));
+                if (resStr == null || resStr.equals("")) return;
+                eq = new EquipamentoProjecao(codigo, descricao, diaria, lumens,
+                        Resolucao.valueOf(resStr.toUpperCase()));
             } else {
                 JOptionPane.showMessageDialog(this, "Categoria inválida.");
                 return;
@@ -161,8 +160,8 @@ public class TelaEquipamentos extends JFrame {
     private void consultar() {
         try {
             String codStr = JOptionPane.showInputDialog(this, "Digite o código do equipamento:");
-            if (codStr == null) return;
-            Equipamento eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr.trim()));
+            if (codStr == null || codStr.equals("")) return;
+            Equipamento eq = cadastroEquipamentos.buscarPorCodigo(Integer.parseInt(codStr));
 
             JOptionPane.showMessageDialog(this, dadosEquipamento(eq));
         } catch (NumberFormatException ex) {

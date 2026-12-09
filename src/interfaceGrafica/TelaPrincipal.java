@@ -21,9 +21,9 @@ public class TelaPrincipal extends JFrame {
     JButton botaoLD = new JButton("Locações e Devoluções");
     JButton botaoRC = new JButton("Relatórios e Consultas");
 
-    private CadastroClientes cadastroClientes = new CadastroClientes();
-    private CadastroEquipamentos cadastroEquipamentos = new CadastroEquipamentos();
     private Locadora locadora = new Locadora();
+    private CadastroClientes cadastroClientes = locadora.getCadastroClientes();
+    private CadastroEquipamentos cadastroEquipamentos = locadora.getCadastroEquipamentos();
 
     private ArrayList<Equipamento> listaEquipamentos = new ArrayList<>();
     private ArrayList<Locacao> listaLocacoes = new ArrayList<>();
@@ -78,9 +78,5 @@ public class TelaPrincipal extends JFrame {
         });
 
         setVisible(true);
-    }
-
-    public static void main(String[] args) {
-        new TelaPrincipal();
     }
 }
