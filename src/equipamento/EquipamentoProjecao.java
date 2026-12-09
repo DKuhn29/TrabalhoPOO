@@ -5,8 +5,14 @@ public class EquipamentoProjecao extends Equipamento{
     private Resolucao resolucao;
 
 
-    public EquipamentoProjecao(int codigoIndentificacao, String descricao, double valorDiaria, boolean disponivel, int luminosidadeLumens, Resolucao resolucao){
-        super(codigoIndentificacao, descricao, valorDiaria, disponivel);
+    public EquipamentoProjecao(int codigoIndentificacao, String descricao, double valorDiaria, int luminosidadeLumens, Resolucao resolucao){
+        super(codigoIndentificacao, descricao, valorDiaria);
+        if(luminosidadeLumens <= 0){
+            throw new IllegalArgumentException("A luminosidade deve ser maior que 0");
+        }
+        if(resolucao == null){
+            throw new IllegalArgumentException("A resolução é obrigatória");
+        }
         this.luminosidadeLumens = luminosidadeLumens;
         this.resolucao = resolucao;
     }
@@ -14,7 +20,6 @@ public class EquipamentoProjecao extends Equipamento{
     public int getLuminosidadeLumens(){
         return this.luminosidadeLumens;
     }
-
     public Resolucao getResolucao(){
         return this.resolucao;
     }
@@ -26,5 +31,8 @@ public class EquipamentoProjecao extends Equipamento{
         else{
             return getDiaria() * dias;
         }
+    }
+    public String getCaracteristicas(){
+        return ("Projecao: " + resolucao + " - " + luminosidadeLumens + " lúmens");
     }
 }
