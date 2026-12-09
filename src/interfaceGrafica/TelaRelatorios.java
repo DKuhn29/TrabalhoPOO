@@ -112,7 +112,8 @@ public class TelaRelatorios extends JFrame {
     private void exibir(ArrayList<Locacao> lista, String mensagemVazia) {
         String texto = "";
         for (int i = 0; i < lista.size(); i++) {
-            texto += lista.get(i).exibirDetalhes() + "\n";
+            Locacao l = lista.get(i);
+            texto += "Locação n " + (listaLocacoes.indexOf(l)+1) +"\n" + l.exibirDetalhes() + "\n";
         }
         if (texto.equals("")) {
             texto = mensagemVazia;

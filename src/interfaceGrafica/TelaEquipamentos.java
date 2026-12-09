@@ -87,7 +87,7 @@ public class TelaEquipamentos extends JFrame {
                 JOptionPane.showMessageDialog(this, "Código já cadastrado!");
                 return;
             } catch (EquipamentoNaoEncontradoException ex) {
-                // código livre, segue o cadastro
+                JOptionPane.showMessageDialog(this, ex.getMessage());
             }
 
             String descricao = JOptionPane.showInputDialog(this, "Descrição:");

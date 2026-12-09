@@ -25,8 +25,8 @@ public class TelaPrincipal extends JFrame {
     private CadastroClientes cadastroClientes = locadora.getCadastroClientes();
     private CadastroEquipamentos cadastroEquipamentos = locadora.getCadastroEquipamentos();
 
-    private ArrayList<Equipamento> listaEquipamentos = new ArrayList<>();
-    private ArrayList<Locacao> listaLocacoes = new ArrayList<>();
+    private ArrayList<Equipamento> listaEquipamentos = cadastroEquipamentos.listarEquipamentos();
+    private ArrayList<Locacao> listaLocacoes = locadora.getHistorico();
 
     public TelaPrincipal() {
         setSize(1000, 700);

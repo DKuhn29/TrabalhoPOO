@@ -130,8 +130,14 @@ public class TelaLocacao extends JFrame {
                 JOptionPane.showMessageDialog(this, "Nenhuma locação registrada.");
                 return;
             }
+            String ativas = "";
+            for(int i = 0; i < listaLocacoes.size(); i++){
+                if(listaLocacoes.get(i).getStatus() == StatusLocacao.ATIVA){
+                    ativas += (i + 1) + " - " + listaLocacoes.get(i).getCliente().getNome() + "\n";
+                }
+            }
+            String posStr = JOptionPane.showInputDialog(this, "Locações ativas:\n" + ativas + "\nNúmero da locação (1 a " + listaLocacoes.size() + "):");
 
-            String posStr = JOptionPane.showInputDialog(this, "Número da locação (1 a " + listaLocacoes.size() + "):");
             if (posStr == null || posStr.equals("")) return;
             int pos = Integer.parseInt(posStr) - 1;
 

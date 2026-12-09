@@ -34,7 +34,7 @@ public class Locadora {
         }
         for (ItemLocacao item : l.getItens()) {
             if (!item.getEquipamento().isDisponivel()) {
-                throw new EquipamentoIndisponivelException(item.getEquipamento().getDescricao());
+                throw new EquipamentoIndisponivelException("O equipamento " + item.getEquipamento().getDescricao() + " ja está alugado");
             }
         }
         for (ItemLocacao item : l.getItens()) {
@@ -62,5 +62,9 @@ public class Locadora {
             }
         }
         return doCliente;
+    }
+
+    public ArrayList<Locacao> getHistorico(){
+        return this.historico;
     }
 }
