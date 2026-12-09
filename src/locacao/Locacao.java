@@ -2,6 +2,9 @@ package locacao;
 import java.util.ArrayList;
 import equipamento.Equipamento;
 import cliente.Cliente;
+import excecao.EquipamentoDuplicadoException;
+import excecao.EquipamentoIndisponivelException;
+import excecao.LocacaoInvalidaException;
 
 public class Locacao {
     private Cliente cliente;
@@ -11,6 +14,12 @@ public class Locacao {
     private double multa;
 
     public Locacao(Cliente cliente, int dias) {
+        if(cliente == null){
+            throw new IllegalArgumentException("O cliente não pode ser nulo");
+        }
+        if(dias <= 0){
+            throw new IllegalArgumentException("A quantidade de dias deve ser maior que 0");
+        }
         this.cliente = cliente;
         this.dias = dias;
         this.status = StatusLocacao.ATIVA;
@@ -32,21 +41,23 @@ public class Locacao {
         return this.multa;
     }
 
-    public boolean adicionarEquipamento(Equipamento e) {
-        if (!e.isDisponivel()) {
-            System.out.println("O equipamento " + e.getDescricao() + " já está alugado");
-            return false;
+    public void adicionarEquipamento(Equipamento e) throws EquipamentoDuplicadoException, EquipamentoIndisponivelException {
+
+        if(e == null){
+            throw new IllegalArgumentException("O equipamento não pode ser nulo");
         }
         for (int i = 0; i < this.itens.size(); i++) {
             if (itens.get(i).getEquipamento().getCodigo() == e.getCodigo()) {
-                System.out.println("O equipamento "+ e.getDescricao() + " já foi alugado");
-                return false;
+                throw new EquipamentoDuplicadoException(e.getDescricao());
             }
         }
+
+        if (!e.isDisponivel()) {
+            throw new EquipamentoIndisponivelException(e.getDescricao());
+        }
+
         ItemLocacao item = new ItemLocacao(e, dias);
         itens.add(item);
-        e.setDisponivel(false);
-        return true;
     }
 
     public double calcularValorTotal() {
@@ -57,10 +68,16 @@ public class Locacao {
         return total;
     }
 
-    public void devolver(int diasUsados) {
+    public double calculaValorFinal(){
+        return calcularValorTotal() + this.multa;
+    }
+
+    public void devolver(int diasUsados) throws LocacaoInvalidaException{
         if (this.status == StatusLocacao.DEVOLVIDA) {
-            System.out.println("Essa locação já foi devolvida.");
-            return;
+           throw new LocacaoInvalidaException("Essa locação já foi devolvida");
+        }
+        if(diasUsados <= 0){
+            throw new LocacaoInvalidaException("Os dias utilizados precisam ser maiores que 0");
         }
         int diasAtraso = diasUsados - this.dias;
         if (diasAtraso > 0) {
@@ -75,18 +92,16 @@ public class Locacao {
         status = StatusLocacao.DEVOLVIDA;
     }
 
-    public void exibirDetalhes() {
-        System.out.println("Cliente: " + this.cliente.getNome());
-        System.out.println("Dias: " + this.dias + " - Situação: " + this.status);
+    public String exibirDetalhes() {
+        String texto = "Cliente: " + this.cliente.getNome() + " | Dias: " + this.dias + " - Situação: " + this.status + " | Itens: ";
         for (int i = 0; i < itens.size(); i++) {
             ItemLocacao item = itens.get(i);
-            System.out.println("Nome: " + item.getEquipamento().getDescricao()
-                    + ": R$ " + item.calcularValor());
+            texto += item.getEquipamento().getDescricao() + ": R$ " + String.format("%.2f", item.calcularValor()) + (i < itens.size() - 1 ? ", " : "");
         }
-        System.out.println("Total: R$ " + calcularValorTotal());
+        texto += " | Total: R$ " + String.format("%.2f", calcularValorTotal());
         if (status == StatusLocacao.DEVOLVIDA) {
-            System.out.println("Multa: R$ " + multa);
+            texto += " | Multa: R$ " + String.format("%.2f", multa) + " | Valor final: R$ " + String.format("%.2f", calculaValorFinal());
         }
+        return texto;
     }
-
 }

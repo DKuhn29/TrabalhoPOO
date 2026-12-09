@@ -1,7 +1,7 @@
 package excecao;
 
 public class ClienteNaoEncontradoException extends  Exception{
-    public ClienteNaoEncontradoException(String msg){
-        super(msg);
+    public ClienteNaoEncontradoException(int id){
+        super("Cliente " + id + " não encontrado");
     }
 }

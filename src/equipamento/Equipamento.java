@@ -12,6 +12,9 @@ public abstract class Equipamento{
         if(valorDiaria <= 0){
             throw new IllegalArgumentException("O valor da diaria precisa ser maior que 0");
         }
+        if(descricao == null || descricao.equals("")){
+            throw new IllegalArgumentException("A descricao nao pode ser vazia");
+        }
         this.codigoIndentificacao = codigoIdentificacao;
         this.descricao = descricao;
         this.valorDiaria = valorDiaria;
@@ -40,6 +43,9 @@ public abstract class Equipamento{
     }
     public boolean isDisponivel(){
         return disponivel;
+    }
+    public String toString() {
+        return codigoIndentificacao + " - " + descricao + " - R$ " + String.format("%.2f", valorDiaria) + "/dia | " + getCaracteristicas() + " | " + (disponivel ? "Disponível" : "Alugado");
     }
 
 }

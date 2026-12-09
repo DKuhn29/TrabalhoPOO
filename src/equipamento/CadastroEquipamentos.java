@@ -20,7 +20,7 @@ public class CadastroEquipamentos {
     public void cadastrarEquipamento(Equipamento e) throws CadastroDuplicadoException{
         for(int i = 0; i < this.equipamentos.size(); i++){
             if(this.equipamentos.get(i).getCodigo() == e.getCodigo()){
-                throw new CadastroDuplicadoException("Já existe um equipamento com o código" + e.getCodigo());
+                throw new CadastroDuplicadoException("Já existe um equipamento com o código " + e.getCodigo());
             }
         }
         this.equipamentos.add(e);
