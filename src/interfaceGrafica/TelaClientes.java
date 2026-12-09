@@ -67,7 +67,7 @@ public class TelaClientes extends JFrame {
                 JOptionPane.showMessageDialog(this, "Cliente já cadastrado!");
                 return;
             } catch (ClienteNaoEncontradoException ex) {
-                // ID disponível, segue o cadastro
+
             }
 
             String nome = JOptionPane.showInputDialog(this, "Nome:");
