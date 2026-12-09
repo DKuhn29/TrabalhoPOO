@@ -106,7 +106,6 @@ public class TelaLocacao extends JFrame {
             }
 
             locadora.registrarLocacao(locacao);
-            listaLocacoes.add(locacao);
 
             String resumo = "Locação registrada!\nCliente: " + c.getNome() + "\n";
             ArrayList<ItemLocacao> itens = locacao.getItens();

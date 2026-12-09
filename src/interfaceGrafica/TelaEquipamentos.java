@@ -1,12 +1,14 @@
 package interfaceGrafica;
 
 import equipamento.*;
+import excecao.CadastroDuplicadoException;
 import excecao.EquipamentoNaoEncontradoException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+
 
 public class TelaEquipamentos extends JFrame {
     private CadastroEquipamentos cadastroEquipamentos;
@@ -132,13 +134,12 @@ public class TelaEquipamentos extends JFrame {
             }
 
             cadastroEquipamentos.cadastrarEquipamento(eq);
-            listaEquipamentos.add(eq);
             JOptionPane.showMessageDialog(this, "Equipamento cadastrado com sucesso!");
 
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, "Erro nos dados digitados: " + ex.getMessage());
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Erro ao cadastrar equipamento.");
+        } catch (CadastroDuplicadoException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
